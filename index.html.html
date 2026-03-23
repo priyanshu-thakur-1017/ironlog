@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>IRON LOG</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d0812;--s1:#130d1c;--s2:#1a1226;--s3:#211830;
+  --border:#2e1f42;
+  --acc:#f472b6;--acc2:#e879f9;--acc3:#fb7185;--acc4:#c084fc;
+  --green:#34d399;--blue:#38bdf8;--gold:#fbbf24;
+  --text:#fdf2ff;--muted:#5a4570;--muted2:#9d7ab8;--r:13px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;}
+body{background:var(--bg);color:var(--text);font-family:'Outfit',sans-serif;max-width:430px;margin:0 auto;display:flex;flex-direction:column;height:100%;background-image:radial-gradient(ellipse at 20% 0%,rgba(244,114,182,.09) 0%,transparent 55%),radial-gradient(ellipse at 192,132,252,.07) 0%,transparent 55%);}
+.app-body{flex:1;overflow-y:auto;overflow-x:hidden;padding-bottom:86px;}
+.app-body::-webkit-scrollbar{display:none;}
+
+/* HEADER */
+.hdr{padding:13px 16px 10px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;background:rgba(13,8,18,.97);}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:27px;letter-spacing:5px;background:linear-gradient(135deg,var(--acc),var(--acc2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.hdr-right{display:flex;gap:7px;}
+.pill{border-radius:20px;padding:4px 11px;font-size:11px;font-weight:700;letter-spacing:.5px;}
+.pill-p{background:rgba(244,114,182,.12);border:1px solid rgba(244,114,182,.3);color:var(--acc);}
+.pill-v{background:rgba(192,132,252,.12);border:1px solid rgba(192,132,252,.3);color:var(--acc4);}
+
+/* TABS */
+.tabs{display:flex;border-bottom:1px solid var(--border);flex-shrink:0;background:rgba(13,8,18,.97);}
+.tab{flex:1;padding:11px 0;text-align:center;font-family:'Bebas Neue',sans-serif;font-size:12px;letter-spacing:2px;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;}
+.tab.active{color:var(--acc);border-bottom-color:var(--acc);}
+.sec{display:none;padding:12px 12px 4px;}
+.sec.active{display:block;}
+
+/* INFO BANNER */
+.info-card{background:var(--s2);border:1px solid var(--border);border-radius:var(--r);padding:11px 13px;margin-bottom:11px;cursor:pointer;}
+.info-title{display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:700;letter-spacing:1px;color:var(--acc2);text-transform:uppercase;}
+.info-body{display:none;margin-top:10px;border-top:1px solid var(--border);padding-top:10px;}
+.info-body.open{display:block;}
+.irow{display:flex;gap:8px;margin-bottom:7px;align-items:flex-start;}
+.irow:last-child{margin-bottom:0;}
+.ibadge{flex-shrink:0;font-family:'Bebas Neue',sans-serif;font-size:11px;letter-spacing:1px;padding:3px 8px;border-radius:6px;}
+.ib-p{background:rgba(244,114,182,.15);color:var(--acc);border:1px solid rgba(244,114,182,.3);}
+.ib-v{background:rgba(192,132,252,.15);color:var(--acc4);border:1px solid rgba(192,132,252,.3);}
+.ib-g{background:rgba(52,211,153,.15);color:var(--green);border:1px solid rgba(52,211,153,.3);}
+.itxt{font-size:12px;color:var(--muted2);line-height:1.55;}
+.itxt strong{color:var(--text);}
+.rpe-tbl{width:100%;border-collapse:collapse;margin-top:6px;font-size:11px;}
+.rpe-tbl th{text-align:left;color:var(--muted);font-weight:600;padding:3px 5px;border-bottom:1px solid var(--border);}
+.rpe-tbl td{padding:4px 5px;color:var(--muted2);border-bottom:1px solid rgba(255,255,255,.03);}
+.rpe-tbl td:first-child{color:var(--text);font-weight:700;}
+
+/* WEEK ROW */
+.week-row{display:flex;gap:7px;margin-bottom:11px;}
+.wbtn{flex:1;padding:9px 0;text-align:center;background:var(--s2);border:1px solid var(--border);border-radius:10px;cursor:pointer;font-family:'Bebas Neue',sans-serif;font-size:14px;letter-spacing:1px;color:var(--muted2);transition:all .2s;}
+.wbtn.active{background:rgba(244,114,182,.1);border-color:var(--acc);color:var(--acc);}
+.wbtn.done{border-color:rgba(52,211,153,.4);color:var(--green);}
+.wbtn.w4{border-color:rgba(251,191,36,.3);color:var(--gold);}
+.wbtn.w4.active{background:rgba(251,191,36,.1);border-color:var(--gold);color:var(--gold);}
+
+/* DAY STRIP */
+.day-strip{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;margin-bottom:11px;}
+.day-strip::-webkit-scrollbar{display:none;}
+.dp{flex:none;background:var(--s2);border:1px solid var(--border);border-radius:9px;padding:7px 8px;text-align:center;cursor:pointer;min-width:46px;transition:all .15s;}
+.dp.active{background:rgba(244,114,182,.09);border-color:var(--acc);}
+.dp.done{border-color:rgba(52,211,153,.35);background:rgba(52,211,153,.04);}
+.dp.prday{border-color:rgba(251,191,36,.4);background:rgba(251,191,36,.05);}
+.dp-d{font-size:9px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;}
+.dp-f{font-family:'Bebas Neue',sans-serif;font-size:10px;margin-top:2px;color:var(--muted2);}
+.dp.active .dp-f{color:var(--acc);}
+.dp.done .dp-f{color:var(--green);}
+.dp.prday .dp-f{color:var(--gold);}
+
+/* COACH */
+.coach{background:linear-gradient(135deg,rgba(244,114,182,.07),rgba(192,132,252,.05));border:1px solid rgba(244,114,182,.2);border-radius:var(--r);padding:12px;margin-bottom:11px;}
+.coach-tag{font-size:9px;letter-spacing:3px;color:var(--acc);font-weight:700;margin-bottom:3px;}
+.coach-msg{font-size:13px;line-height:1.6;color:var(--muted2);}
+.coach-msg strong{color:var(--text);}
+.coach-msg .hi{color:var(--acc);}
+.coach-msg .hig{color:var(--green);}
+.coach-msg .hiv{color:var(--acc4);}
+
+/* DAY HEADER */
+.day-hdr{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px;}
+.dh-name{font-family:'Bebas Neue',sans-serif;font-size:25px;letter-spacing:2px;}
+.dh-sub{font-size:11px;color:var(--muted2);margin-top:2px;}
+.dh-tag{font-size:10px;font-weight:700;letter-spacing:1px;padding:4px 10px;border-radius:7px;white-space:nowrap;margin-top:3px;}
+.tag-push{background:rgba(244,114,182,.12);color:var(--acc);border:1px solid rgba(244,114,182,.25);}
+.tag-pull{background:rgba(56,189,248,.1);color:var(--blue);border:1px solid rgba(56,189,248,.2);}
+.tag-legs{background:rgba(52,211,153,.08);color:var(--green);border:1px solid rgba(52,211,153,.2);}
+.tag-pr{background:rgba(251,191,36,.12);color:var(--gold);border:1px solid rgba(251,191,36,.3);}
+
+/* TARGET STRIP */
+.target-strip{display:flex;background:var(--s2);border:1px solid var(--border);border-radius:var(--r);margin-bottom:11px;overflow:hidden;}
+.ts-item{flex:1;padding:9px 6px;text-align:center;border-right:1px solid var(--border);}
+.ts-item:last-child{border-right:none;}
+.ts-lbl{font-size:9px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;}
+.ts-val{font-family:'Bebas Neue',sans-serif;font-size:19px;color:var(--acc);letter-spacing:1px;line-height:1.2;margin-top:1px;}
+.ts-val span{font-size:10px;color:var(--muted);}
+.ts-val.g{color:var(--green);}
+.ts-val.v{color:var(--acc4);}
+.ts-note{font-size:9px;color:var(--muted);margin-top:1px;}
+
+/* EXERCISE CARD */
+.ex-card{background:var(--s2);border:1px solid var(--border);border-radius:var(--r);margin-bottom:8px;overflow:hidden;transition:border-color .2s;}
+.ex-card.open{border-color:rgba(244,114,182,.3);}
+.ex-card.pri{border-color:rgba(52,211,153,.25);}
+.ex-card.pri.open{border-color:rgba(52,211,153,.55);}
+.ex-top{display:flex;align-items:center;padding:11px 12px;cursor:pointer;gap:8px;}
+.ex-ico{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;}
+.ex-info{flex:1;min-width:0;}
+.ex-name{font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ex-meta{font-size:11px;color:var(--muted2);margin-top:1px;}
+.pri-b{font-size:9px;font-weight:700;letter-spacing:1px;color:var(--green);background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.3);border-radius:5px;padding:2px 6px;margin-left:5px;display:inline-block;vertical-align:middle;}
+.ex-right{display:flex;align-items:center;gap:6px;flex-shrink:0;}
+.wt-chip{display:flex;flex-direction:column;align-items:flex-end;}
+.wt-lbl{font-size:9px;letter-spacing:1.5px;font-weight:700;color:var(--acc);}
+.wt-lbl.g{color:var(--green);}
+.wt-lbl.v{color:var(--acc4);}
+.wt-val{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:1px;line-height:1;color:var(--acc);}
+.wt-val.g{color:var(--green);}
+.wt-val.v{color:var(--acc4);}
+.wt-u{font-size:10px;color:var(--muted);}
+.chev{color:var(--muted);font-size:12px;transition:transform .2s;}
+.chev.open{transform:rotate(180deg);}
+
+/* SETS */
+.sets-body{padding:0 12px 11px;display:none;}
+.sets-body.open{display:block;}
+.set-legend{background:rgba(255,255,255,.03);border-radius:7px;padding:7px 10px;margin-bottom:8px;font-size:11px;color:var(--muted2);line-height:1.5;}
+.set-legend strong{color:var(--text);}
+.set-hdr{display:grid;grid-template-columns:22px 1fr 1fr 1fr 30px;gap:5px;margin-bottom:5px;}
+.sh{font-size:9px;color:var(--muted);text-align:center;letter-spacing:1px;text-transform:uppercase;font-weight:600;}
+.set-row{display:grid;grid-template-columns:22px 1fr 1fr 1fr 30px;gap:5px;align-items:center;margin-bottom:5px;}
+.sn{font-family:'Bebas Neue',sans-serif;font-size:12px;color:var(--muted2);text-align:center;}
+.si{background:var(--s3);border:1px solid var(--border);border-radius:7px;padding:9px 3px;color:var(--text);font-family:'Outfit',sans-serif;font-size:14px;font-weight:600;text-align:center;width:100%;-webkit-appearance:none;}
+.si:focus{outline:none;border-color:var(--acc);}
+.si.a{color:var(--acc);border-color:rgba(244,114,182,.35);background:rgba(244,114,182,.06);}
+.si.g{color:var(--green);border-color:rgba(52,211,153,.35);background:rgba(52,211,153,.05);}
+.si.v{color:var(--acc4);border-color:rgba(192,132,252,.35);background:rgba(192,132,252,.05);}
+.si::placeholder{color:var(--muted);}
+.done-btn{width:28px;height:28px;border-radius:50%;border:2px solid var(--border);background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:11px;transition:all .18s;color:transparent;flex-shrink:0;}
+.done-btn.ok{background:var(--green);border-color:var(--green);color:#000;}
+.done-btn.fail{background:var(--acc3);border-color:var(--acc3);color:#fff;}
+.add-set-btn{width:100%;padding:7px;background:transparent;border:1px dashed var(--border);border-radius:7px;color:var(--muted);font-size:11px;cursor:pointer;margin-top:2px;font-family:'Outfit',sans-serif;}
+
+/* PR DAY */
+.pr-day-card{background:linear-gradient(135deg,rgba(251,191,36,.08),rgba(244,114,182,.05));border:1px solid rgba(251,191,36,.3);border-radius:var(--r);padding:15px;margin-bottom:11px;}
+.pr-day-title{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:2px;color:var(--gold);margin-bottom:5px;}
+.pr-day-sub{font-size:12px;color:var(--muted2);line-height:1.6;margin-bottom:14px;}
+.pr-input-row{display:flex;align-items:center;gap:7px;margin-bottom:9px;}
+.pr-lift-lbl{font-weight:600;font-size:13px;color:var(--text);width:72px;flex-shrink:0;}
+.pr-prev{font-size:11px;color:var(--muted2);width:52px;flex-shrink:0;text-align:right;}
+.pr-arrow{color:var(--acc);font-size:12px;flex-shrink:0;}
+.pr-inp{flex:1;background:var(--s3);border:1px solid rgba(251,191,36,.35);border-radius:7px;padding:9px;color:var(--gold);font-family:'Outfit',sans-serif;font-size:16px;font-weight:700;text-align:center;-webkit-appearance:none;}
+.pr-inp:focus{outline:none;border-color:var(--gold);}
+.pr-kg{font-size:11px;color:var(--muted2);}
+
+/* AUTO UPDATE SECTION */
+.auto-update{background:linear-gradient(135deg,rgba(52,211,153,.08),rgba(52,211,153,.03));border:1px solid rgba(52,211,153,.3);border-radius:var(--r);padding:14px;margin-bottom:14px;}
+.au-title{font-family:'Bebas Neue',sans-serif;font-size:14px;letter-spacing:2px;color:var(--green);margin-bottom:6px;}
+.au-body{font-size:12px;color:var(--muted2);line-height:1.6;margin-bottom:12px;}
+.au-body strong{color:var(--text);}
+.au-preview{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;}
+.au-item{background:var(--s3);border:1px solid var(--border);border-radius:8px;padding:10px;text-align:center;}
+.au-lift{font-size:9px;color:var(--muted2);letter-spacing:1px;text-transform:uppercase;margin-bottom:3px;}
+.au-old{font-size:11px;color:var(--muted2);}
+.au-new{font-family:'Bebas Neue',sans-serif;font-size:18px;color:var(--green);line-height:1.1;}
+.au-arrow{font-size:10px;color:var(--acc);margin:1px 0;}
+.pr-save-btn{width:100%;padding:13px;background:linear-gradient(135deg,var(--gold),var(--acc));border:none;border-radius:10px;font-family:'Bebas Neue',sans-serif;font-size:17px;letter-spacing:2px;color:#000;cursor:pointer;}
+
+.finish-bar{background:linear-gradient(135deg,var(--acc),var(--acc2));border-radius:var(--r);padding:13px 16px;display:flex;align-items:center;justify-content:space-between;margin-top:8px;cursor:pointer;}
+.finish-txt{font-family:'Bebas Neue',sans-serif;font-size:17px;letter-spacing:2px;color:#fff;}
+.finish-ico{font-size:19px;}
+
+/* PROGRESS */
+.sec-lbl{font-family:'Bebas Neue',sans-serif;font-size:11px;letter-spacing:3px;color:var(--muted);margin-bottom:9px;margin-top:2px;}
+.cycle-card{background:var(--s2);border:1px solid var(--border);border-radius:var(--r);padding:13px;margin-bottom:11px;}
+.cc-title{font-family:'Bebas Neue',sans-serif;font-size:12px;letter-spacing:3px;color:var(--acc);margin-bottom:4px;}
+.cc-sub{font-size:11px;color:var(--muted2);line-height:1.5;margin-bottom:11px;}
+.cc-sub strong{color:var(--text);}
+.lp-lift{margin-bottom:12px;}
+.lp-lift:last-child{margin-bottom:0;}
+.lp-name{font-family:'Bebas Neue',sans-serif;font-size:11px;letter-spacing:2px;color:var(--muted2);margin-bottom:6px;}
+.lp-weeks{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;}
+.lp-week{background:var(--s3);border:1px solid var(--border);border-radius:8px;padding:8px 4px;text-align:center;}
+.lp-week.cur{background:rgba(244,114,182,.1);border-color:var(--acc);}
+.lp-week.prw{background:rgba(251,191,36,.1);border-color:var(--gold);}
+.lp-week.gw{border-color:rgba(52,211,153,.25);}
+.lp-week.gw.cur{background:rgba(52,211,153,.1);border-color:var(--green);}
+.lp-wlbl{font-size:9px;color:var(--muted);letter-spacing:1px;}
+.lp-wval{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:1px;color:var(--text);line-height:1.1;margin-top:1px;}
+.lp-week.cur .lp-wval{color:var(--acc);}
+.lp-week.prw .lp-wval{color:var(--gold);}
+.lp-week.gw .lp-wval{color:var(--green);}
+.lp-week.gw.cur .lp-wval{color:var(--green);}
+.lp-wkg{font-size:9px;color:var(--muted);}
+.lp-tag{font-size:8px;color:var(--gold);font-weight:700;margin-top:1px;}
+
+.prog-card{background:var(--s2);border:1px solid var(--border);border-radius:var(--r);padding:13px;margin-bottom:8px;}
+.pc-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;}
+.pc-name{font-family:'Bebas Neue',sans-serif;font-size:17px;letter-spacing:1px;}
+.pc-delta{font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;}
+.pc-delta.up{background:rgba(52,211,153,.12);color:var(--green);}
+.pc-delta.eq{background:rgba(255,255,255,.05);color:var(--muted2);}
+.bar-track{height:6px;background:var(--border);border-radius:3px;overflow:hidden;margin-bottom:6px;}
+.bar-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width 1.2s ease;}
+.bar-fill.g{background:linear-gradient(90deg,var(--green),var(--blue));}
+.pc-nums{display:flex;justify-content:space-between;font-size:11px;color:var(--muted2);}
+.pc-cur{font-weight:700;color:var(--text);}
+
+.freq-card{background:var(--s2);border:1px solid var(--border);border-radius:var(--r);padding:13px;margin-bottom:11px;}
+.freq-title{font-family:'Bebas Neue',sans-serif;font-size:12px;letter-spacing:3px;color:var(--acc2);margin-bottom:9px;}
+.freq-row{display:flex;align-items:center;padding:7px 0;border-bottom:1px solid var(--border);}
+.freq-row:last-child{border:none;padding-bottom:0;}
+.freq-muscle{font-size:12px;font-weight:500;flex:1;}
+.freq-days{font-size:11px;color:var(--muted2);}
+.freq-badge{font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;margin-left:8px;}
+.fb-2x{background:rgba(52,211,153,.12);color:var(--green);}
+.fb-3x{background:rgba(244,114,182,.12);color:var(--acc);}
+
+.phone-guide{background:var(--s2);border:1px solid rgba(52,211,153,.2);border-radius:var(--r);padding:13px;margin-bottom:12px;}
+.pg-title{font-family:'Bebas Neue',sans-serif;font-size:12px;letter-spacing:3px;color:var(--green);margin-bottom:9px;}
+.pg-step{display:flex;gap:9px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--border);}
+.pg-step:last-child{border:none;padding-bottom:0;}
+.pg-num{width:22px;height:22px;border-radius:50%;background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.3);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:var(--green);flex-shrink:0;margin-top:1px;}
+.pg-txt{font-size:12px;line-height:1.5;color:var(--muted2);}
+.pg-txt strong{color:var(--text);}
+
+.hist-card{background:var(--s2);border:1px solid var(--border);border-radius:var(--r);padding:11px 13px;display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;}
+.hc-date{font-size:10px;color:var(--muted2);}
+.hc-title{font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:1px;margin-top:1px;}
+.hc-sub{font-size:10px;color:var(--muted2);margin-top:1px;}
+.hc-vol{font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--acc);letter-spacing:1px;}
+.hc-vol-lbl{font-size:9px;color:var(--muted2);letter-spacing:1px;text-align:right;}
+.empty{text-align:center;color:var(--muted);padding:40px 20px;font-size:13px;line-height:2.2;}
+
+.bnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:rgba(13,8,18,.97);border-top:1px solid var(--border);display:flex;padding:8px 0 16px;z-index:200;}
+.ni{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:4px;}
+.ni-ico{font-size:18px;}
+.ni-lbl{font-size:9px;color:var(--muted);letter-spacing:.5px;text-transform:uppercase;font-weight:600;transition:color .2s;}
+.ni.active .ni-lbl{color:var(--acc);}
+
+.toast{position:fixed;bottom:88px;left:50%;transform:translateX(-50%);padding:10px 20px;border-radius:24px;font-weight:700;font-size:12px;opacity:0;pointer-events:none;transition:opacity .3s;z-index:999;white-space:nowrap;}
+.toast.show{opacity:1;}
+.t-g{background:var(--green);color:#000;}
+.t-p{background:var(--acc);color:#fff;}
+.t-gold{background:var(--gold);color:#000;}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="logo">IRON LOG</div>
+  <div class="hdr-right">
+    <div class="pill pill-p" id="weekPill">WEEK 1</div>
+    <div class="pill pill-v">🔥 <span id="streakNum">0</span></div>
+  </div>
+</div>
+<div class="tabs">
+  <div class="tab active" onclick="goTab('today',0)">TODAY</div>
+  <div class="tab" onclick="goTab('progress',1)">PROGRESS</div>
+  <div class="tab" onclick="goTab('history',2)">LOG</div>
+</div>
+
+<div class="app-body">
+
+<!-- TODAY -->
+<div class="sec active" id="sec-today">
+  <div class="info-card" onclick="toggleInfo()">
+    <div class="info-title"><span>📖 REPS, RPE & WEIGHTS — TAP TO LEARN</span><span id="iCaret">▾</span></div>
+    <div class="info-body" id="iBody">
+      <div class="irow"><div class="ibadge ib-p">REPS</div><div class="itxt"><strong>Repetitions</strong> — how many times you lift the weight in one set. "5 reps" = lift it 5 times, then rest.</div></div>
+      <div class="irow"><div class="ibadge ib-v">RPE</div><div class="itxt"><strong>Rate of Perceived Exertion</strong> — how hard the set felt (1–10 scale).</div></div>
+      <table class="rpe-tbl">
+        <tr><th>RPE</th><th>Meaning</th><th>Reps left</th></tr>
+        <tr><td>7</td><td>Comfortable</td><td>3+ more</td></tr>
+        <tr><td>8</td><td>Hard</td><td>2 more</td></tr>
+        <tr><td>9</td><td>Very hard</td><td>1 more</td></tr>
+        <tr><td>10</td><td>Max effort</td><td>0 — done</td></tr>
+      </table>
+      <div class="irow" style="margin-top:8px"><div class="ibadge ib-p">BAR</div><div class="itxt">Barbell jumps in <strong>5kg steps</strong> (2.5kg plate each side). Valid: 20, 25, 30, 35, 40...110kg</div></div>
+      <div class="irow"><div class="ibadge ib-g">DB</div><div class="itxt">Dumbbells jump in <strong>2.5kg steps</strong>. Valid: 5, 7.5, 10, 12.5...30kg</div></div>
+    </div>
+  </div>
+
+  <div class="week-row" id="weekRow"></div>
+  <div class="day-strip" id="dayStrip"></div>
+  <div class="coach"><div class="coach-tag">⚡ AI COACH</div><div class="coach-msg" id="coachMsg">Loading...</div></div>
+  <div class="day-hdr">
+    <div><div class="dh-name" id="dayName">—</div><div class="dh-sub" id="daySub">—</div></div>
+    <div class="dh-tag" id="dayTag">—</div>
+  </div>
+  <div class="target-strip" id="targetStrip" style="display:none"></div>
+  <div id="exList"></div>
+  <div class="finish-bar" onclick="finishWorkout()" id="finishBar">
+    <div class="finish-txt">COMPLETE WORKOUT</div>
+    <div class="finish-ico">💪</div>
+  </div>
+</div>
+
+<!-- PROGRESS -->
+<div class="sec" id="sec-progress">
+  <div class="cycle-card" id="cycleCard"></div>
+  <div class="sec-lbl">STRENGTH PROGRESS</div>
+  <div id="progCards"></div>
+  <div class="freq-card" id="freqCard"></div>
+  <div class="phone-guide">
+    <div class="pg-title">📱 ADD TO HOME SCREEN</div>
+    <div class="pg-step"><div class="pg-num">1</div><div class="pg-txt"><strong>Android (Chrome):</strong> Tap ⋮ → <strong>"Add to Home screen"</strong> → opens like an app</div></div>
+    <div class="pg-step"><div class="pg-num">2</div><div class="pg-txt"><strong>iPhone (Safari):</strong> Tap Share (□↑) → <strong>"Add to Home Screen"</strong> → own icon</div></div>
+    <div class="pg-step"><div class="pg-num">3</div><div class="pg-txt">Data <strong>auto-saves</strong> on your phone — never lost</div></div>
+    <div class="pg-step"><div class="pg-num">4</div><div class="pg-txt"><strong>Works offline</strong> at the gym after first load</div></div>
+  </div>
+</div>
+
+<!-- HISTORY -->
+<div class="sec" id="sec-history">
+  <div class="sec-lbl">WORKOUT HISTORY</div>
+  <div id="histList"></div>
+</div>
+
+</div>
+
+<div class="bnav">
+  <div class="ni active" id="nav0" onclick="goTab('today',0)"><div class="ni-ico">🏋️</div><div class="ni-lbl">Today</div></div>
+  <div class="ni" id="nav1" onclick="goTab('progress',1)"><div class="ni-ico">📈</div><div class="ni-lbl">Progress</div></div>
+  <div class="ni" id="nav2" onclick="goTab('history',2)"><div class="ni-ico">📅</div><div class="ni-lbl">Log</div></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════
+//  WEIGHT RULES
+//  Barbell → round to nearest 5kg  (2.5kg plate/side)
+//  Dumbbell → round to nearest 2.5kg
+//
+//  ALGORITHM (same for ALL lifts):
+//  Base = PR × 0.80
+//  W1 = Base
+//  W2 = Base + increment (barbell +5, DB +2.5)
+//  W3 = Base + 2× increment
+//  W4 = PR weight → attempt new PR
+//
+//  YOUR PRs → Base:
+//  Bench    60kg → 50kg    W1=50  W2=55  W3=60  W4=60
+//  Squat    70kg → 55kg    W1=55  W2=60  W3=65  W4=70
+//  Deadlift 110kg→ 90kg    W1=90  W2=95  W3=100 W4=110
+//  Incline DB 25kg→ 20kg   W1=20  W2=22.5 W3=25 W4=25
+// ═══════════════════════════════════════════════════
+
+function rB(n){ return Math.round(n/5)*5; }    // barbell: 5kg steps
+function rD(n){ return Math.round(n/2.5)*2.5; } // dumbbell: 2.5kg steps
+
+const DEFAULT_PRS = { bench:60, squat:70, deadlift:110, inclineDB:25 };
+const GOALS = { bench:100, squat:120, deadlift:150, inclineDB:35 };
+const PR_HISTORY = {};  // filled at runtime
+
+function targets(prs){
+  const bBase=rB(prs.bench*0.8), sBase=rB(prs.squat*0.8),
+        dBase=rB(prs.deadlift*0.8), iBase=rD(prs.inclineDB*0.8);
+  return {
+    bench:     [bBase, bBase+5,  bBase+10,  prs.bench    ],
+    squat:     [sBase, sBase+5,  sBase+10,  prs.squat    ],
+    deadlift:  [dBase, dBase+5,  dBase+10,  prs.deadlift ],
+    inclineDB: [iBase, iBase+2.5,iBase+5,   prs.inclineDB],
+  };
+}
+function T(lift,wi,prs){ return targets(prs)[lift][wi]; }
+
+// ═══════════════════════════════════════════════════
+//  PPL × 2 PROGRAM — every muscle hit TWICE per week
+//  Strength + Muscle Mass focus
+//
+//  DAY 1 — PUSH A  (Chest primary, Triceps)
+//  DAY 2 — PULL A  (Deadlift primary, Back thickness, Biceps)
+//  DAY 3 — LEGS A  (Squat primary, Quads, Calves)
+//  DAY 4 — PUSH B  (Shoulders primary, Incline DB, Triceps)
+//  DAY 5 — PULL B  (Rows primary, Lats, Biceps, Calves)
+//  DAY 6 — LEGS B  (RDL, Glutes, Hamstrings, Abs)
+//  DAY 7 — PR TEST
+//
+//  Muscle frequency per week:
+//  Chest: D1+D4 (2×) | Shoulders: D1+D4 (2×)
+//  Back: D2+D5 (2×)  | Biceps: D2+D5 (2×)
+//  Triceps: D1+D4 (2×) | Legs: D3+D6 (2×)
+//  Calves: D2+D3+D5 (3×) | Abs: D6 (+D3 plank)
+// ═══════════════════════════════════════════════════
+
+// isDB: use 2.5kg rounding | color: 'a'=pink 'g'=green 'v'=violet
+const DAYS = [
+  {
+    name:'PUSH A', sub:'Chest primary · Triceps · Shoulders',
+    tag:'PUSH', tagClass:'tag-push',
+    mainLifts:[{lift:'bench',label:'Bench'}],
+    coachFn:(w,p)=>{
+      const bw=T('bench',w,p), iw=T('inclineDB',w,p);
+      return `<strong>Bench: <span class="hi">${bw}kg × 5 sets of 5.</span></strong> This is your chest strength builder — focus on full range, controlled descent. After bench, <span class="hig">Incline DB at ${iw}kg</span>: full stretch at the bottom = upper chest growth. Triceps come last when they're already pre-fatigued.`;
+    },
+    exercises:[
+      {name:'Flat Bench Press',    note:'5×5',  ico:'🏋️', sets:5, reps:'5',  lift:'bench',    isDB:false, color:'a', pri:false},
+      {name:'Incline DB Press',    note:'4×8',  ico:'📐', sets:4, reps:'8',  lift:'inclineDB',isDB:true,  color:'g', pri:true},
+      {name:'Pause Bench',         note:'3×3',  ico:'⏸️', sets:3, reps:'3',  pctOf:'bench',pct:.80, isDB:false, color:'a', pri:false},
+      {name:'Cable Fly',           note:'3×12', ico:'🔄', sets:3, reps:'12', fixedKg:12, isDB:false, color:'a', pri:false},
+      {name:'Close Grip Bench',    note:'3×6',  ico:'💪', sets:3, reps:'6',  pctOf:'bench',pct:.75, isDB:false, color:'v', pri:false},
+      {name:'Tricep Pushdown',     note:'3×12', ico:'🔽', sets:3, reps:'12', fixedKg:20, isDB:false, color:'v', pri:false},
+    ]
+  },
+  {
+    name:'PULL A', sub:'Deadlift primary · Back thickness · Biceps',
+    tag:'PULL', tagClass:'tag-pull',
+    mainLifts:[{lift:'deadlift',label:'Deadlift'}],
+    coachFn:(w,p)=>{
+      const dw=T('deadlift',w,p);
+      return `<strong>Deadlift: <span class="hi">${dw}kg today.</span></strong> This is your #1 back thickness builder. Brace hard before every pull — big breath, lock lats. <span class="hiv">Barbell rows after: lean 45°, drive elbows back</span>. Biceps at the end — supinate fully at the top.`;
+    },
+    exercises:[
+      {name:'Deadlift',            note:'5×3',  ico:'🏋️', sets:5, reps:'3',  lift:'deadlift', isDB:false, color:'g', pri:true},
+      {name:'Barbell Row',         note:'4×6',  ico:'🚣', sets:4, reps:'6',  pctOf:'deadlift',pct:.60, isDB:false, color:'g', pri:true},
+      {name:'Weighted Pull-Ups',   note:'4×6',  ico:'⬆️', sets:4, reps:'6',  fixedKg:0, isDB:false, color:'a', pri:false},
+      {name:'Lat Pulldown',        note:'3×10', ico:'⬇️', sets:3, reps:'10', fixedKg:50, isDB:false, color:'a', pri:false},
+      {name:'Standing Calf Raise', note:'4×15', ico:'🦵', sets:4, reps:'15', fixedKg:60, isDB:false, color:'v', pri:false},
+      {name:'Barbell Curl',        note:'3×8',  ico:'💪', sets:3, reps:'8',  fixedKg:30, isDB:false, color:'v', pri:false},
+      {name:'Hammer Curl',         note:'3×10', ico:'🔨', sets:3, reps:'10', fixedKg:14, isDB:true,  color:'v', pri:false},
+    ]
+  },
+  {
+    name:'LEGS A', sub:'Squat primary · Quads · Calves',
+    tag:'LEGS', tagClass:'tag-legs',
+    mainLifts:[{lift:'squat',label:'Squat'}],
+    coachFn:(w,p)=>{
+      const sw=T('squat',w,p);
+      return `<strong>Squat: <span class="hi">${sw}kg × 5×5.</span></strong> Chest up, knees out, hit depth every rep — no half reps. Leg press after to add quad volume. <span class="hig">Calves: 3-second lowering every single rep</span> — this is what builds calf size. No bouncing.`;
+    },
+    exercises:[
+      {name:'Barbell Squat',       note:'5×5',  ico:'🏋️', sets:5, reps:'5',  lift:'squat',    isDB:false, color:'g', pri:true},
+      {name:'Leg Press',           note:'4×10', ico:'🦵', sets:4, reps:'10', fixedKg:100, isDB:false, color:'a', pri:false},
+      {name:'Leg Extension',       note:'3×12', ico:'🦿', sets:3, reps:'12', fixedKg:45, isDB:false, color:'a', pri:false},
+      {name:'Standing Calf Raise', note:'5×15', ico:'👟', sets:5, reps:'15', fixedKg:60, isDB:false, color:'v', pri:true},
+      {name:'Seated Calf Raise',   note:'4×20', ico:'💺', sets:4, reps:'20', fixedKg:30, isDB:false, color:'v', pri:false},
+      {name:'Plank',               note:'3×60s',ico:'⏱️', sets:3, reps:'60s',fixedKg:0,  isDB:false, color:'a', pri:false},
+    ]
+  },
+  {
+    name:'PUSH B', sub:'Shoulders primary · Incline DB · Triceps',
+    tag:'PUSH', tagClass:'tag-push',
+    mainLifts:[],
+    coachFn:(w,p)=>{
+      const iw=T('inclineDB',w,p), ow=rB(p.bench*0.65);
+      return `<strong>OHP at <span class="hi">${ow}kg</span></strong> — full lockout, controlled down. Shoulders are the focus today. <span class="hig">Incline DB again at ${iw}kg</span> — upper chest twice a week is the fastest way to grow. Lateral raises: lighter weight, <strong>slow squeeze = side delt width</strong>.`;
+    },
+    exercises:[
+      {name:'Overhead Press',      note:'4×6',  ico:'🏋️', sets:4, reps:'6',  pctOf:'bench',pct:.65, isDB:false, color:'a', pri:true},
+      {name:'Incline DB Press',    note:'4×10', ico:'📐', sets:4, reps:'10', lift:'inclineDB', isDB:true, color:'g', pri:true},
+      {name:'DB Shoulder Press',   note:'3×10', ico:'🔝', sets:3, reps:'10', pctOf:'bench',pct:.35, isDB:true,  color:'a', pri:false},
+      {name:'Lateral Raise',       note:'4×15', ico:'↔️', sets:4, reps:'15', fixedKg:10,  isDB:true,  color:'v', pri:false},
+      {name:'Rear Delt Fly',       note:'3×15', ico:'🦋', sets:3, reps:'15', fixedKg:8,   isDB:true,  color:'v', pri:false},
+      {name:'OH Tricep Extension', note:'3×10', ico:'🔺', sets:3, reps:'10', fixedKg:15,  isDB:false, color:'v', pri:false},
+    ]
+  },
+  {
+    name:'PULL B', sub:'Rows primary · Lats · Biceps · Calves',
+    tag:'PULL', tagClass:'tag-pull',
+    mainLifts:[],
+    coachFn:(w,p)=>{
+      const rw=rB(p.deadlift*0.65);
+      return `<strong>Heavy rows at <span class="hi">${rw}kg</span></strong> — this is your back thickness day. Pull-ups with added weight if possible. <span class="hig">Face pulls: elbows high, external rotation</span> — protects shoulders and builds rear delts. Calves again: 3× per week = serious growth.`;
+    },
+    exercises:[
+      {name:'Barbell Row',         note:'5×5',  ico:'🚣', sets:5, reps:'5',  pctOf:'deadlift',pct:.65, isDB:false, color:'g', pri:true},
+      {name:'Weighted Pull-Ups',   note:'4×6',  ico:'⬆️', sets:4, reps:'6',  fixedKg:0,  isDB:false, color:'g', pri:true},
+      {name:'Cable Row',           note:'3×10', ico:'🔛', sets:3, reps:'10', fixedKg:55, isDB:false, color:'a', pri:false},
+      {name:'Face Pull',           note:'3×15', ico:'🎯', sets:3, reps:'15', fixedKg:15, isDB:false, color:'a', pri:false},
+      {name:'Standing Calf Raise', note:'4×15', ico:'🦵', sets:4, reps:'15', fixedKg:60, isDB:false, color:'v', pri:false},
+      {name:'EZ Bar Curl',         note:'3×8',  ico:'💪', sets:3, reps:'8',  fixedKg:30, isDB:false, color:'v', pri:false},
+      {name:'Incline DB Curl',     note:'3×10', ico:'📐', sets:3, reps:'10', fixedKg:12, isDB:true,  color:'v', pri:false},
+    ]
+  },
+  {
+    name:'LEGS B', sub:'RDL · Glutes · Hamstrings · Abs',
+    tag:'LEGS', tagClass:'tag-legs',
+    mainLifts:[],
+    coachFn:(w,p)=>{
+      const rdlw=rB(p.deadlift*0.60);
+      return `<strong>Romanian DL at <span class="hi">${rdlw}kg</span></strong> — hinge at hips, feel the hamstring stretch at the bottom, that's growth. Hip thrusts: <strong>squeeze glutes hard at top, hold 1 second</strong>. <span class="hig">Weighted cable crunches: abs grow with resistance</span> — treat them like any other muscle.`;
+    },
+    exercises:[
+      {name:'Romanian Deadlift',   note:'4×8',  ico:'🏋️', sets:4, reps:'8',  pctOf:'deadlift',pct:.60, isDB:false, color:'g', pri:true},
+      {name:'Hip Thrust',          note:'4×10', ico:'🍑', sets:4, reps:'10', fixedKg:70,  isDB:false, color:'a', pri:false},
+      {name:'Leg Curl',            note:'4×12', ico:'🦵', sets:4, reps:'12', fixedKg:35,  isDB:false, color:'a', pri:false},
+      {name:'Single-Leg Calf Raise',note:'4×15',ico:'👟', sets:4, reps:'15', fixedKg:0,   isDB:false, color:'v', pri:true},
+      {name:'Cable Crunch',        note:'4×15', ico:'💥', sets:4, reps:'15', fixedKg:25,  isDB:false, color:'v', pri:true},
+      {name:'Hanging Leg Raise',   note:'3×12', ico:'🤸', sets:3, reps:'12', fixedKg:0,   isDB:false, color:'v', pri:false},
+    ]
+  },
+  {
+    name:'PR TEST', sub:'Max attempt — Bench / Squat / Deadlift / Incline DB',
+    tag:'PR TEST', tagClass:'tag-pr',
+    prDay:true, mainLifts:[],
+    coachFn:(w)=>`<strong>🏆 PR TEST — Week ${w+1}!</strong> 4 weeks of loading leads to this. Warm up properly: <strong>40%×10 → 60%×5 → 80%×2 → max attempt.</strong> Rest 4–5 min between attempts. <span class="hig">New PRs auto-update your entire next 4-week cycle</span> — all weights recalculate from your new base.`,
+    exercises:[]
+  }
+];
+
+// ═══════════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════════
+function defaultState(){
+  return {
+    prs:{...DEFAULT_PRS},
+    prHistory:[{...DEFAULT_PRS, cycle:0, date:new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}],
+    currentWeek:0, currentDay:0,
+    streak:0, lastDate:null,
+    completedDays:{}, workoutLog:[],
+    cycleNumber:1,
+  };
+}
+let S = JSON.parse(localStorage.getItem('ironlog_v9')||'null') || defaultState();
+// Migration: ensure prHistory exists
+if(!S.prHistory) S.prHistory=[{...DEFAULT_PRS,cycle:0}];
+if(!S.cycleNumber) S.cycleNumber=1;
+function save(){ localStorage.setItem('ironlog_v9',JSON.stringify(S)); }
+
+function calcWt(ex, wi, prs){
+  if(ex.lift)  return T(ex.lift, wi, prs);
+  if(ex.fixedKg!=null) return ex.fixedKg;
+  if(ex.pctOf){
+    const raw=prs[ex.pctOf]*ex.pct;
+    return ex.isDB ? rD(raw) : rB(raw);
+  }
+  return 0;
+}
+
+// ═══════════════════════════════════════════════════
+//  RENDER TODAY
+// ═══════════════════════════════════════════════════
+function renderToday(){
+  const w=S.currentWeek, d=S.currentDay;
+  document.getElementById('weekPill').textContent=`CYCLE ${S.cycleNumber} W${w+1}`;
+  document.getElementById('streakNum').textContent=S.streak;
+
+  // Week buttons
+  document.getElementById('weekRow').innerHTML=
+    ['W1','W2','W3','W4'].map((l,i)=>{
+      const isW4=i===3;
+      const allDone=[0,1,2,3,4,5,6].every(j=>S.completedDays[`w${i}d${j}`]);
+      let c='wbtn'+(isW4?' w4':'')+(i===w?' active':'')+(allDone&&i!==w?' done':'');
+      return `<div class="${c}" onclick="switchWeek(${i})">${l}</div>`;
+    }).join('');
+
+  // Day strip
+  const dfoc=['PushA','PullA','LegsA','PushB','PullB','LegsB','🏆'];
+  document.getElementById('dayStrip').innerHTML=
+    [0,1,2,3,4,5,6].map(i=>{
+      const done=!!S.completedDays[`w${w}d${i}`];
+      let c='dp'+(i===d?' active':'')+(done?' done':'')+(i===6&&!done?' prday':'');
+      return `<div class="${c}" onclick="switchDay(${i})">
+        <div class="dp-d">D${i+1}</div>
+        <div class="dp-f">${done?'✓':dfoc[i]}</div>
+      </div>`;
+    }).join('');
+
+  const day=DAYS[d];
+  document.getElementById('dayName').textContent=day.name;
+  document.getElementById('daySub').textContent=day.sub;
+  const tg=document.getElementById('dayTag');
+  tg.textContent=day.tag; tg.className='dh-tag '+day.tagClass;
+  document.getElementById('coachMsg').innerHTML=day.coachFn(w,S.prs);
+
+  // Target strip for main lifts
+  const ts=document.getElementById('targetStrip');
+  if(day.mainLifts&&day.mainLifts.length){
+    ts.style.display='flex';
+    ts.innerHTML=day.mainLifts.map((ml,i)=>{
+      const cur=T(ml.lift,w,S.prs);
+      const prev=w>0?T(ml.lift,w-1,S.prs):null;
+      return `${i>0?'<div style="width:1px;background:var(--border)"></div>':''}
+      <div class="ts-item">
+        <div class="ts-lbl">${ml.label}</div>
+        <div class="ts-val">${cur}<span> kg</span></div>
+        <div class="ts-note">${prev?`↑ from ${prev}kg`:['80% base','+5kg','+10kg','PR test'][w]}</div>
+      </div>`;
+    }).join('')+
+    `<div style="width:1px;background:var(--border)"></div>
+    <div class="ts-item">
+      <div class="ts-lbl">Week</div>
+      <div class="ts-val">${w+1}<span>/4</span></div>
+      <div class="ts-note">${['80% base','+5kg','+10kg','PR test'][w]}</div>
+    </div>`;
+  } else { ts.style.display='none'; }
+
+  const list=document.getElementById('exList');
+  list.innerHTML='';
+
+  // PR DAY
+  if(day.prDay){
+    document.getElementById('finishBar').style.display='none';
+    const c=document.createElement('div');
+    c.className='pr-day-card';
+
+    // Auto-update preview — what next cycle will look like
+    const previewPRs={...S.prs};
+    const previewHTML=`<div class="au-preview">
+      ${['bench','squat','deadlift','inclineDB'].map(k=>{
+        const labels={bench:'Bench',squat:'Squat',deadlift:'Deadlift',inclineDB:'Incline DB'};
+        const newBase=k==='inclineDB'?rD(previewPRs[k]*0.8):rB(previewPRs[k]*0.8);
+        return `<div class="au-item">
+          <div class="au-lift">${labels[k]}</div>
+          <div class="au-old">PR: ${previewPRs[k]}kg</div>
+          <div class="au-arrow">↓ next base</div>
+          <div class="au-new">${newBase}kg</div>
+        </div>`;
+      }).join('')}
+    </div>`;
+
+    c.innerHTML=`<div class="pr-day-title">🏆 PR TEST DAY</div>
+      <div class="pr-day-sub">Log your new maxes below. The app will <strong>automatically recalculate all weights</strong> for your next 4-week cycle.<br><br>
+      Warm up: <strong>40%×10 → 60%×5 → 80%×2 → max attempt.</strong> Rest 4–5 min between each max effort. Leave nothing in the tank.</div>
+      ${['bench','squat','deadlift','inclineDB'].map(k=>{
+        const labels={bench:'Bench Press',squat:'Squat',deadlift:'Deadlift',inclineDB:'Incline DB'};
+        const note={bench:'barbell kg',squat:'barbell kg',deadlift:'barbell kg',inclineDB:'per dumbbell'};
+        return `<div class="pr-input-row">
+          <div class="pr-lift-lbl">${labels[k]}</div>
+          <div class="pr-prev">was ${S.prs[k]}kg</div>
+          <div class="pr-arrow">→</div>
+          <input class="pr-inp" type="number" inputmode="decimal" placeholder="${S.prs[k]}" id="pi_${k}">
+          <div class="pr-kg">${note[k]}</div>
+        </div>`;
+      }).join('')}
+      <div class="auto-update">
+        <div class="au-title">⚡ AUTO-UPDATE PREVIEW</div>
+        <div class="au-body">Enter your new PRs above — these boxes show what your <strong>Week 1 base weights will become</strong> in the next cycle. The whole program recalculates automatically.</div>
+        <div id="auPreview">${previewHTML}</div>
+      </div>
+      <button class="pr-save-btn" onclick="savePRs()">💾 SAVE PRs — START CYCLE ${S.cycleNumber+1}</button>`;
+    list.appendChild(c);
+
+    // Live preview update as user types
+    ['bench','squat','deadlift','inclineDB'].forEach(k=>{
+      const inp=c.querySelector(`#pi_${k}`);
+      if(inp) inp.addEventListener('input',updatePreview);
+    });
+    return;
+  }
+
+  document.getElementById('finishBar').style.display='flex';
+
+  const icoBgs=['rgba(244,114,182,.1)','rgba(52,211,153,.1)','rgba(56,189,248,.1)','rgba(192,132,252,.1)','rgba(251,191,36,.1)','rgba(251,113,133,.1)'];
+
+  day.exercises.forEach((ex,ei)=>{
+    const wt=calcWt(ex,w,S.prs);
+    const isInc=ex.lift==='inclineDB';
+    const isPri=!!(ex.pri||isInc);
+    const col=ex.color||'a';
+    const c=document.createElement('div');
+    c.className='ex-card'+(ei===0?' open':'')+(isPri?' pri':'');
+
+    let rows=`<div class="set-hdr"><div></div><div class="sh">KG</div><div class="sh">REPS</div><div class="sh">RPE</div><div></div></div>`;
+    for(let s=0;s<ex.sets;s++){
+      rows+=`<div class="set-row">
+        <div class="sn">${s+1}</div>
+        <input class="si ${col}" type="number" value="${wt||''}" inputmode="decimal">
+        <input class="si" type="number" placeholder="${ex.reps}" inputmode="numeric">
+        <input class="si" type="number" placeholder="${isPri?'9':'8'}" inputmode="numeric" style="font-size:12px">
+        <div class="done-btn" onclick="toggleDone(this)"></div>
+      </div>`;
+    }
+    const legend=ei===0?`<div class="set-legend">
+      <strong>KG</strong> = auto-calculated for this week &nbsp;·&nbsp;
+      <strong>REPS</strong> = how many times you lift it &nbsp;·&nbsp;
+      <strong>RPE</strong> = effort (8=2 reps left, 9=1 left, 10=max) &nbsp;·&nbsp;
+      <strong>✓</strong>=done &nbsp; <strong>✗</strong>=missed
+    </div>`:'';
+
+    c.innerHTML=`
+      <div class="ex-top" onclick="toggleEx(this)">
+        <div class="ex-ico" style="background:${icoBgs[ei%6]}">${ex.ico}</div>
+        <div class="ex-info">
+          <div class="ex-name">${ex.name} <span style="font-size:11px;color:var(--muted2);font-family:'Outfit',sans-serif;font-weight:400">${ex.note}</span>${isPri?'<span class="pri-b">KEY</span>':''}</div>
+          <div class="ex-meta">${ex.sets} sets · ${ex.reps} reps${wt?' · target: '+wt+'kg':''}</div>
+        </div>
+        <div class="ex-right">
+          ${wt!=null?`<div class="wt-chip">
+            <div class="wt-lbl ${col}">TARGET</div>
+            <div class="wt-val ${col}">${wt}<span class="wt-u">kg</span></div>
+          </div>`:''}
+          <div class="chev ${ei===0?'open':''}">▾</div>
+        </div>
+      </div>
+      <div class="sets-body ${ei===0?'open':''}">
+        ${legend}${rows}
+        <button class="add-set-btn" onclick="addSet(this,'${wt}','${ex.reps}')">+ Add Set</button>
+      </div>`;
+    list.appendChild(c);
+  });
+}
+
+function updatePreview(){
+  // Live-update the auto-update preview boxes as user types new PRs
+  const tempPRs={...S.prs};
+  ['bench','squat','deadlift','inclineDB'].forEach(k=>{
+    const v=parseFloat(document.getElementById('pi_'+k)?.value);
+    if(v&&v>0) tempPRs[k]=v;
+  });
+  const labels={bench:'Bench',squat:'Squat',deadlift:'Deadlift',inclineDB:'Incline DB'};
+  const el=document.getElementById('auPreview');
+  if(!el) return;
+  el.innerHTML=`<div class="au-preview">
+    ${['bench','squat','deadlift','inclineDB'].map(k=>{
+      const isDB=k==='inclineDB';
+      const newBase=isDB?rD(tempPRs[k]*0.8):rB(tempPRs[k]*0.8);
+      const improved=tempPRs[k]>S.prs[k];
+      return `<div class="au-item">
+        <div class="au-lift">${labels[k]}</div>
+        <div class="au-old">${improved?`🆕 PR: ${tempPRs[k]}kg`:`PR: ${tempPRs[k]}kg`}</div>
+        <div class="au-arrow">↓ W1 base</div>
+        <div class="au-new" style="${improved?'color:var(--green)':''}">${newBase}kg</div>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
+function toggleInfo(){
+  const b=document.getElementById('iBody'),c=document.getElementById('iCaret');
+  b.classList.toggle('open');c.textContent=b.classList.contains('open')?'▴':'▾';
+}
+function toggleEx(h){
+  const b=h.nextElementSibling,cv=h.querySelector('.chev'),cd=h.parentElement;
+  b.classList.toggle('open');cv.classList.toggle('open');cd.classList.toggle('open');
+}
+function toggleDone(b){
+  if(!b.classList.contains('ok')&&!b.classList.contains('fail')){b.classList.add('ok');b.textContent='✓';}
+  else if(b.classList.contains('ok')){b.classList.remove('ok');b.classList.add('fail');b.textContent='✗';}
+  else{b.classList.remove('fail');b.textContent='';}
+}
+function addSet(btn,wt,reps){
+  const c=btn.parentElement,n=c.querySelectorAll('.set-row').length+1;
+  const row=document.createElement('div');row.className='set-row';
+  row.innerHTML=`<div class="sn">${n}</div>
+    <input class="si a" type="number" value="${wt||''}" inputmode="decimal">
+    <input class="si" type="number" placeholder="${reps}" inputmode="numeric">
+    <input class="si" type="number" placeholder="8" inputmode="numeric" style="font-size:12px">
+    <div class="done-btn" onclick="toggleDone(this)"></div>`;
+  c.insertBefore(row,btn);
+}
+function switchWeek(i){S.currentWeek=i;S.currentDay=0;save();renderToday();}
+function switchDay(i){S.currentDay=i;save();renderToday();}
+
+// ═══════════════════════════════════════════════════
+//  FINISH WORKOUT
+// ═══════════════════════════════════════════════════
+function finishWorkout(){
+  const w=S.currentWeek,d=S.currentDay;
+  let vol=0;
+  document.querySelectorAll('.set-row').forEach(row=>{
+    const ins=row.querySelectorAll('input');
+    const kg=parseFloat(ins[0]?.value)||0,reps=parseFloat(ins[1]?.value)||0;
+    const db=row.querySelector('.done-btn');
+    if(db&&db.classList.contains('ok')) vol+=kg*reps;
+  });
+  S.completedDays[`w${w}d${d}`]=true;
+  const today=new Date().toDateString();
+  if(S.lastDate!==today){S.streak++;S.lastDate=today;}
+  S.workoutLog.push({
+    date:new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}),
+    dayName:DAYS[d].name, tag:DAYS[d].sub.split('·')[0].trim(),
+    week:w+1, cycle:S.cycleNumber, vol:Math.round(vol)
+  });
+  S.currentDay=(d<6)?d+1:0;
+  save();renderToday();renderProgress();renderHistory();
+  showToast('💪 Workout saved! Rest & grow.','t-p');
+}
+
+// ═══════════════════════════════════════════════════
+//  SAVE PRs — AUTO UPDATE WHOLE CYCLE
+// ═══════════════════════════════════════════════════
+function savePRs(){
+  const newPRs={...S.prs};
+  let any=false;
+  ['bench','squat','deadlift','inclineDB'].forEach(k=>{
+    const v=parseFloat(document.getElementById('pi_'+k)?.value);
+    if(v&&v>0){
+      newPRs[k]=(k==='inclineDB')?rD(v):rB(v);
+      any=true;
+    }
+  });
+  if(!any){showToast('Enter at least one new PR!','t-p');return;}
+
+  // Save PR history
+  S.prHistory.push({
+    ...newPRs,
+    cycle:S.cycleNumber,
+    date:new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})
+  });
+
+  S.workoutLog.push({
+    date:new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}),
+    dayName:'🏆 PR TEST', tag:'New PRs — Cycle '+S.cycleNumber+' complete',
+    week:4, cycle:S.cycleNumber, vol:0
+  });
+
+  // AUTO UPDATE — apply new PRs, reset cycle
+  S.prs=newPRs;
+  S.cycleNumber++;
+  S.currentWeek=0;
+  S.currentDay=0;
+  S.completedDays={};
+
+  save();renderToday();renderProgress();renderHistory();
+
+  const gains=['bench','squat','deadlift','inclineDB']
+    .filter(k=>newPRs[k]>DEFAULT_PRS[k])
+    .map(k=>`${k}: ${newPRs[k]}kg`);
+  showToast(`🏆 Cycle ${S.cycleNumber} started! Weights updated.`,'t-gold');
+}
+
+// ═══════════════════════════════════════════════════
+//  PROGRESS TAB
+// ═══════════════════════════════════════════════════
+function renderProgress(){
+  const w=S.currentWeek, t=targets(S.prs);
+
+  // Cycle card with full loading plan
+  document.getElementById('cycleCard').innerHTML=`
+    <div class="cc-title">CYCLE ${S.cycleNumber} — 4-WEEK PLAN</div>
+    <div class="cc-sub">
+      <strong>Barbell:</strong> 5kg jumps (2.5kg plate/side) &nbsp;·&nbsp;
+      <strong>Dumbbell:</strong> 2.5kg jumps per DB<br>
+      All weights = 80% of your PR as base, building week by week.
+    </div>
+    ${[
+      {k:'bench',    label:'BENCH PRESS',  g:false},
+      {k:'squat',    label:'SQUAT',        g:false},
+      {k:'deadlift', label:'DEADLIFT',     g:false},
+      {k:'inclineDB',label:'INCLINE DB ★', g:true},
+    ].map(pl=>`
+      <div class="lp-lift">
+        <div class="lp-name">${pl.label} — PR: ${S.prs[pl.k]}kg → W1 base: ${t[pl.k][0]}kg</div>
+        <div class="lp-weeks">
+          ${t[pl.k].map((val,i)=>`
+            <div class="lp-week ${i===w?'cur':''} ${i===3?'prw':''} ${pl.g?'gw':''}">
+              <div class="lp-wlbl">${i===0?'W1 80%':i===3?'W4 MAX':'W'+(i+1)}</div>
+              <div class="lp-wval">${val}</div>
+              <div class="lp-wkg">kg</div>
+              ${i===3?'<div class="lp-tag">TEST</div>':''}
+            </div>`).join('')}
+        </div>
+      </div>`).join('')}`;
+
+  // Strength progress bars
+  document.getElementById('progCards').innerHTML=
+    [{k:'bench',name:'Bench Press'},{k:'squat',name:'Squat'},
+     {k:'deadlift',name:'Deadlift'},{k:'inclineDB',name:'Incline DB ★'}]
+    .map(l=>{
+      const cur=S.prs[l.k], goal=GOALS[l.k], start=DEFAULT_PRS[l.k];
+      const pct=Math.min(100,Math.round((cur/goal)*100));
+      const gain=cur-start;
+      const isInc=l.k==='inclineDB';
+      return `<div class="prog-card">
+        <div class="pc-top">
+          <div class="pc-name">${l.name}</div>
+          <div class="pc-delta ${gain>0?'up':'eq'}">${gain>0?`+${gain}kg gained`:'Starting PR'}</div>
+        </div>
+        <div class="bar-track"><div class="bar-fill ${isInc?'g':''}" style="width:${pct}%"></div></div>
+        <div class="pc-nums">
+          <span>Start: ${start}kg</span>
+          <span class="pc-cur">${cur}kg <span style="color:var(--muted2)">(${pct}%)</span></span>
+          <span>Goal: ${goal}kg</span>
+        </div>
+      </div>`;
+    }).join('');
+
+  // Frequency card
+  document.getElementById('freqCard').innerHTML=`
+    <div class="freq-title">MUSCLE FREQUENCY PER WEEK</div>
+    ${[
+      {m:'Chest',        days:'Day 1 + Day 4', freq:'2x'},
+      {m:'Shoulders',    days:'Day 1 + Day 4', freq:'2x'},
+      {m:'Triceps',      days:'Day 1 + Day 4', freq:'2x'},
+      {m:'Back (thick)', days:'Day 2 + Day 5', freq:'2x'},
+      {m:'Lats',         days:'Day 2 + Day 5', freq:'2x'},
+      {m:'Biceps',       days:'Day 2 + Day 5', freq:'2x'},
+      {m:'Legs / Quads', days:'Day 3 + Day 6', freq:'2x'},
+      {m:'Hamstrings',   days:'Day 3 + Day 6', freq:'2x'},
+      {m:'Calves',       days:'Day 2 + 3 + 5', freq:'3x'},
+      {m:'Abs / Core',   days:'Day 3 + Day 6', freq:'2x'},
+      {m:'Incline DB',   days:'Day 1 + Day 4', freq:'2x'},
+    ].map(r=>`<div class="freq-row">
+      <div class="freq-muscle">${r.m}</div>
+      <div class="freq-days">${r.days}</div>
+      <div class="freq-badge ${r.freq==='3x'?'fb-3x':'fb-2x'}">${r.freq}</div>
+    </div>`).join('')}`;
+}
+
+// ═══════════════════════════════════════════════════
+//  HISTORY
+// ═══════════════════════════════════════════════════
+function renderHistory(){
+  const el=document.getElementById('histList');
+  if(!S.workoutLog.length){
+    el.innerHTML=`<div class="empty">No workouts logged yet.<br>Complete Day 1 to start! 💪</div>`;
+    return;
+  }
+  el.innerHTML=S.workoutLog.slice().reverse().map(e=>`
+    <div class="hist-card">
+      <div>
+        <div class="hc-date">${e.date} · Cycle ${e.cycle||1} W${e.week}</div>
+        <div class="hc-title">${e.dayName}</div>
+        <div class="hc-sub">${e.tag}</div>
+      </div>
+      <div>
+        <div class="hc-vol">${(e.vol||0).toLocaleString()}</div>
+        <div class="hc-vol-lbl">KG VOL</div>
+      </div>
+    </div>`).join('');
+}
+
+// ═══════════════════════════════════════════════════
+//  UTILS
+// ═══════════════════════════════════════════════════
+function goTab(id,idx){
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));
+  document.getElementById('sec-'+id).classList.add('active');
+  document.querySelectorAll('.tab')[idx].classList.add('active');
+  document.getElementById('nav'+idx).classList.add('active');
+}
+function showToast(msg,cls){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.className='toast show '+(cls||'t-p');
+  setTimeout(()=>{t.className='toast';},3000);
+}
+document.addEventListener('DOMContentLoaded',()=>{
+  renderToday();renderProgress();renderHistory();
+});
+</script>
+</body>
+</html>
